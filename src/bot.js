@@ -31,6 +31,7 @@ const { createQuestTask } = require('./tasks/quest');
 const { createJobTask } = require('./tasks/job');
 const { createMarketTask } = require('./tasks/market');
 const { createBossTask } = require('./tasks/boss');
+const captcha = require('./captcha');
 
 const TASK_PAGE = {
   home: EP.webApp,
@@ -214,6 +215,43 @@ function createBot(configPath = path.join(process.cwd(), 'config.json')) {
   async function handleChallenge(e, failedTask = null) {
     const url = e.verifyUrl || `${client ? client.base : DEFAULT_CONFIG.baseUrl}/i-am-not-a-bot`;
     state.waitingVerify = { url, message: e.message };
+    if (client && cfg.captcha && cfg.captcha.enabled !== false && cfg.captcha.autoSolve !== false) {
+      terminal.log('Bot', 'Captcha muncul, mencoba solver otomatis...', 'yellow');
+      let r = { ok: false, reason: 'error tak terduga' };
+      try {
+        r = await captcha.trySolve({
+          client,
+          cfg,
+          verifyUrl: url,
+          log: terminal.log,
+          isRunning: () => running,
+        });
+      } catch (e) {
+        r = { ok: false, reason: errText(e) };
+      }
+      if (r.ok && running) {
+        state.waitingVerify = null;
+        state.stats.verifications += 1;
+        consecutiveErrors = 0;
+        if (client.jar.size > 0) client.saveSession();
+        invalidateSignedEndpoints(state);
+        if (scheduler) scheduler.runNow('home');
+        terminal.log(
+          'Bot',
+          `Captcha terpecahkan otomatis (skor ${Number(r.score).toFixed(3)}, ${r.attempts} percobaan). Melanjutkan.`,
+          'green'
+        );
+        if (discordBridge) discordBridge.schedulePanelUpdate(true);
+        terminal.renderStatusBar();
+        return true;
+      }
+      if (!running) {
+        stopWith(0, '', 'yellow');
+        return false;
+      }
+      terminal.log('Bot', `Solver otomatis gagal: ${r.reason}. Lanjut manual.`, 'yellow');
+    }
+    
     terminal.notify('SimpleMMO Bot', 'Verifikasi manusia muncul. Selesaikan di browser, bot akan lanjut otomatis.');
     if (discordBridge && discordBridge.isReady()) {
       await discordBridge.notifyChallenge(e.message, url);

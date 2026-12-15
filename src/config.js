@@ -17,6 +17,7 @@ const DEFAULT_CONFIG = {
   minRequestGapMs: 1200,
   liveStats: true,
   notify: true,
+  captcha: { enabled: true, autoSolve: true, maxAttempts: 1 },
   general: { masterSwitch: true, worldBossTimer: true },
   autostep: { enabled: true, autoGather: true, grabEventLoot: true },
   autobattle: { enabled: true, healthPercentThreshold: 50, autoBattleArena: false, useSpecialAttack: false, pauseOnDeath: true },
@@ -72,6 +73,7 @@ const FEATURE_MAP = {
   autojob: ['autojob', 'enabled', 'job'],
   marketbot: ['marketbot', 'enabled', 'market'],
   worldBossTimer: ['general', 'worldBossTimer', 'boss'],
+  captchaSolver: ['captcha', 'enabled', 'home'],
 };
 
 function deepMerge(base, extra) {

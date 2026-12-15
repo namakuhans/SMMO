@@ -204,6 +204,7 @@ class SimpleMMOClient {
       const headers = {
         'Accept-Language': 'en-US,en;q=0.9',
         ...(this.cfg.extraHeaders || {}),
+        ...(opts.headers || {}),
         'User-Agent': this.cfg.userAgent,
         Accept:
           opts.accept ||
@@ -240,7 +241,7 @@ class SimpleMMOClient {
         const loc = res.headers.get('location');
         if (loc) {
           const nextUrl = new URL(loc, url).toString();
-          if (looksLikeChallenge(nextUrl, 200, '', null)) {
+          if (!opts.raw && looksLikeChallenge(nextUrl, 200, '', null)) {
             throw new ChallengeError(`HTTP ${res.status} -> ${nextUrl}`, nextUrl, {
               method: curMethod,
               url: initialUrl,
@@ -264,7 +265,7 @@ class SimpleMMOClient {
         throw new RateLimitError(`HTTP 429 di ${url}`, Number.isFinite(ra) && ra > 0 ? ra * 1000 : 15000);
       }
       const cf = res.headers.get('cf-mitigated');
-      if (looksLikeChallenge(url, res.status, text, cf)) {
+      if (!opts.raw && looksLikeChallenge(url, res.status, text, cf)) {
         throw new ChallengeError(
           `HTTP ${res.status} di ${url}${cf ? `, cf-mitigated: ${cf}` : ''}`,
           extractVerifyUrl(text, this.base, Boolean(cf)),

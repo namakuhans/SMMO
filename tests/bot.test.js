@@ -261,7 +261,7 @@ describe('Auto-resume after captcha verification', () => {
     );
   });
 
-  it('auto-resumes in headless mode after GET redirect challenge clears without touching /i-am-not-a-bot', async () => {
+  it('auto-resumes in headless mode after GET redirect challenge clears, probing the verify page once', async () => {
     let travelGets = 0;
     let stepPosts = 0;
     let verifyHits = 0;
@@ -310,14 +310,14 @@ describe('Auto-resume after captcha verification', () => {
         }
         const code = await startPromise;
         assert.equal(code, 0);
-        assert.equal(verifyHits, 0);
+        assert.equal(verifyHits, 1);
         assert.equal(travelGets >= 4, true);
         assert.equal(stepPosts >= 1, true);
       }
     );
   });
 
-  it('auto-resumes after action-only HTTP 399 challenge without false-resuming on GET 200', async () => {
+  it('auto-resumes after action-only HTTP 399 challenge without false-resuming on GET 200, probing the verify page once', async () => {
     let stepPosts = 0;
     let verifyHits = 0;
 
@@ -364,14 +364,14 @@ describe('Auto-resume after captcha verification', () => {
         }
         const code = await startPromise;
         assert.equal(code, 0);
-        assert.equal(verifyHits, 0);
+        assert.equal(verifyHits, 1);
         assert.equal(stepPosts >= 3, true);
         assert.equal(fs.existsSync(path.join(tmpDir, 'debug_challenge.html')), false);
       }
     );
   });
 
-  it('exits promptly with code 0 when bot.stop() is called during auto-verify polling', async () => {
+  it('exits promptly with code 0 when bot.stop() is called during auto-verify probing', async () => {
     let travelGets = 0;
     let verifyHits = 0;
 
@@ -410,7 +410,7 @@ describe('Auto-resume after captcha verification', () => {
         const code = await startPromise;
         assert.equal(code, 0);
         assert.equal(Date.now() - t0 < 1000, true);
-        assert.equal(verifyHits, 0);
+        assert.equal(verifyHits, 1);
       }
     );
   });
