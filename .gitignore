@@ -1,0 +1,9 @@
+# Kredensial, sesi, & konfigurasi lokal (berisi token Discord & cookie akun)
+config.json
+session.json
+curl.txt
+
+# Dependencies & log lokal
+node_modules/
+*.log
+.DS_Store
